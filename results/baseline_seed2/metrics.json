@@ -1,0 +1,42 @@
+{
+  "seed": 2,
+  "params": 422788,
+  "train_time_s": 1604.7321798801422,
+  "infer_s_per_img": 0.002738505353530248,
+  "test_acc": 0.90625,
+  "macro_f1": 0.9250364072015171,
+  "macro_precision": 0.9126454983446882,
+  "macro_recall": 0.9428571428571428,
+  "per_class_f1": {
+    "NonDemented": 0.9286474973375932,
+    "VeryMildDemented": 0.8774583963691377,
+    "MildDemented": 0.8940397350993378,
+    "ModerateDemented": 1.0
+  },
+  "confusion_matrix": [
+    [
+      436,
+      35,
+      9,
+      0
+    ],
+    [
+      23,
+      290,
+      23,
+      0
+    ],
+    [
+      0,
+      0,
+      135,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      9
+    ]
+  ]
+}

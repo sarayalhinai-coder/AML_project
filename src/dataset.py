@@ -24,7 +24,7 @@ class MRIDataset(Dataset):
     def __len__(self): return len(self.df)
     def __getitem__(self, i):
         r = self.df.iloc[i]
-        return self.tf(Image.open(r.path).convert("RGB")), self.c2i[r.label]
+        return self.tf(Image.open(str(r.path).replace("\\", "/")).convert("RGB")), self.c2i[r.label]
 
 def _seed_worker(wid):
     s = torch.initial_seed() % 2**32

@@ -1,0 +1,16 @@
+{
+  "seed": 3,
+  "split": "splits/split_seed42.csv",
+  "epochs": 20,
+  "lr": 0.001,
+  "batch_size": 64,
+  "img_size": 128,
+  "out": "/content/drive/MyDrive/aml_results/baseline_seed3",
+  "classes": [
+    "NonDemented",
+    "VeryMildDemented",
+    "MildDemented",
+    "ModerateDemented"
+  ],
+  "device": "cuda"
+}

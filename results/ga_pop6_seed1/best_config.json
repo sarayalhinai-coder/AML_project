@@ -1,0 +1,35 @@
+{
+  "genes": {
+    "n_blocks": 5,
+    "base_filters": 32,
+    "kernel": 3,
+    "fc": 512,
+    "dropout": 0.3,
+    "log_lr": -3.0,
+    "log_wd": -4.37,
+    "batch_size": 32,
+    "optimizer": "adam"
+  },
+  "model": {
+    "channels": [
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "kernel": 3,
+    "dropout": 0.3,
+    "fc": 512
+  },
+  "train": {
+    "lr": 0.001,
+    "weight_decay": 4.265795188015926e-05,
+    "batch_size": 32,
+    "optimizer": "adam"
+  },
+  "proxy_fitness": 0.7037396258780688,
+  "proxy_val_macro_f1": 0.7070379985710278,
+  "params": 1835268,
+  "found_at_eval": 32
+}

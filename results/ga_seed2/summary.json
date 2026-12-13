@@ -1,0 +1,27 @@
+{
+  "mode": "ga",
+  "seed": 2,
+  "stop_reason": "no_improvement",
+  "n_evaluations": 56,
+  "cache_hits": 2,
+  "search_compute_min": 61.57013545036316,
+  "wall_time_min": 61.57748374938965,
+  "baseline_proxy_fitness": 0.3067706123443129,
+  "best_proxy_fitness": 0.7727174388857634,
+  "settings": {
+    "POP_SIZE": 10,
+    "MAX_GENERATIONS": 10,
+    "BUDGET": 80,
+    "PATIENCE": 3,
+    "N_ELITE": 2,
+    "TOURNAMENT_K": 3,
+    "P_CROSSOVER": 0.8,
+    "P_MUTATION": 0.15,
+    "PROXY_EPOCHS": 4,
+    "SUBSET_FRAC": 0.25,
+    "LAMBDA": 0.02,
+    "IMG_SIZE": 128,
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130"
+  }
+}

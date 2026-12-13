@@ -1,4 +1,4 @@
-"""Combines all results into tables (CSV/JSON). No GPU needed.
+"""
   1) baseline vs CNN+GA hybrid on the test set: per seed, and mean +- std over seeds
   2) GA vs random search at the same number of fitness evaluations
   3) sensitivity analysis: number of GA generations (all 3 seeds) and population size (seed 1)
@@ -23,7 +23,7 @@ def mean_std(df, cols):
                          for c in cols})
 
 
-# ---------- 1) baseline vs hybrid on the test set ----------
+# 1) baseline vs hybrid on the test set 
 rows = []
 for model in ["baseline", "hybrid_ga"]:
     for s in SEEDS:
@@ -50,12 +50,12 @@ per_class.to_csv(f"{OUT}/per_class_f1_mean_std.csv")
 print("=== baseline vs hybrid (test set, mean ± std over seeds) ===")
 print(summary[["test_acc", "macro_f1", "params", "total_compute_min"]].to_string())
 
-# ---------- 2) GA vs random search at the same number of evaluations ----------
+# 2) GA vs random search at the same number of evaluations 
 eq = []
 for s in SEEDS:
     ga = pd.read_csv(f"results/ga_seed{s}/evaluations.csv")
     rs = pd.read_csv(f"results/random_seed{s}/evaluations.csv")
-    n = min(len(ga), len(rs))          # the GA may stop early (patience), so compare at its budget
+    n = min(len(ga), len(rs))          
     eq.append({"seed": s, "evaluations_compared": n,
                "ga_best_fitness": ga.fitness.iloc[:n].max(), "random_best_fitness": rs.fitness.iloc[:n].max(),
                "ga_evaluations_used": len(ga), "random_evaluations_used": len(rs)})
@@ -64,7 +64,7 @@ eq.to_csv(f"{OUT}/ga_vs_random_equal_budget.csv", index=False)
 print("\n=== GA vs random search at the same number of evaluations ===")
 print(eq.round(4).to_string(index=False))
 
-# ---------- 3a) sensitivity: number of GA generations (from the GA logs) ----------
+# 3a) sensitivity: number of GA generations 
 curves = []
 for s in SEEDS:
     log = pd.read_csv(f"results/ga_seed{s}/ga_log.csv").set_index("generation")
@@ -81,7 +81,7 @@ plt.tight_layout(); plt.savefig(f"{OUT}/sensitivity_generations.png", dpi=150); 
 print("\n=== sensitivity: best fitness after each generation (mean over seeds) ===")
 print(gens[["mean", "std"]].round(4).T.to_string())
 
-# ---------- 3b) sensitivity: population size (seed 1 only, the runs that exist) ----------
+# 3b) sensitivity: population size 
 pop = []
 for folder in ["ga_pop6_seed1", "ga_seed1"]:
     sm = load(f"results/{folder}/summary.json")
@@ -93,7 +93,7 @@ pop.to_csv(f"{OUT}/sensitivity_population_seed1.csv", index=False)
 print("\n=== sensitivity: population size (seed 1) ===")
 print(pop.round(4).to_string(index=False))
 
-# ---------- everything in one JSON + software/hardware for section 4.2 ----------
+# everything in one JSON + software/hardware for section 4.2 
 hyb_cfg = [load(f"results/hybrid_ga_seed{s}/config.json") for s in SEEDS]
 env = {"analysis_machine": {"python": platform.python_version(), "os": platform.platform(),
                             "numpy": np.__version__, "pandas": pd.__version__},

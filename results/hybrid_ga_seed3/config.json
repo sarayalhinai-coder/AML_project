@@ -1,0 +1,50 @@
+{
+  "seed": 3,
+  "split": "splits/split_seed42.csv",
+  "epochs": 20,
+  "img_size": 128,
+  "ga_best_config": {
+    "genes": {
+      "n_blocks": 4,
+      "base_filters": 32,
+      "kernel": 5,
+      "fc": 256,
+      "dropout": 0.27,
+      "log_lr": -3.18,
+      "log_wd": -5.3,
+      "batch_size": 64,
+      "optimizer": "adam"
+    },
+    "model": {
+      "channels": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "kernel": 5,
+      "dropout": 0.27,
+      "fc": 256
+    },
+    "train": {
+      "lr": 0.0006606934480075957,
+      "weight_decay": 5.011872336272725e-06,
+      "batch_size": 64,
+      "optimizer": "adam"
+    },
+    "proxy_fitness": 0.6278899223273355,
+    "proxy_val_macro_f1": 0.6299492800527217,
+    "params": 1145860,
+    "found_at_eval": 7
+  },
+  "classes": [
+    "NonDemented",
+    "VeryMildDemented",
+    "MildDemented",
+    "ModerateDemented"
+  ],
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130"
+}

@@ -1,4 +1,4 @@
-"""Student 5: combines all results into tables (CSV/JSON). No GPU needed.
+"""Combines all results into tables (CSV/JSON). No GPU needed.
   1) baseline vs CNN+GA hybrid on the test set: per seed, and mean +- std over seeds
   2) GA vs random search at the same number of fitness evaluations
   3) sensitivity analysis: number of GA generations (all 3 seeds) and population size (seed 1)
@@ -8,7 +8,7 @@ import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT = "results/student5"
+OUT = "results/final_analysis"
 SEEDS = [1, 2, 3]
 os.makedirs(OUT, exist_ok=True)
 
@@ -64,7 +64,7 @@ eq.to_csv(f"{OUT}/ga_vs_random_equal_budget.csv", index=False)
 print("\n=== GA vs random search at the same number of evaluations ===")
 print(eq.round(4).to_string(index=False))
 
-# ---------- 3a) sensitivity: number of GA generations (from Student 4's logs) ----------
+# ---------- 3a) sensitivity: number of GA generations (from the GA logs) ----------
 curves = []
 for s in SEEDS:
     log = pd.read_csv(f"results/ga_seed{s}/ga_log.csv").set_index("generation")

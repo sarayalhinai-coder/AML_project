@@ -1,6 +1,6 @@
-"""Student 5: final training of the GA's best solution, then one test evaluation.
-Same data, training loop, epochs and saved files as Student 3's baseline (src/train_baseline.py);
-only the settings found by Student 4's GA are different.
+"""Final training of the GA's best solution, then one test evaluation.
+Same data, training loop, epochs and saved files as the baseline (src/train_baseline.py);
+only the settings found by the GA search are different.
 From the repo root:  python experiments/train_final_hybrid.py --seed 1"""
 import argparse, json, os, platform, random, sys, time
 import numpy as np, torch
@@ -9,9 +9,9 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
 sys.path.insert(0, "src")
-from dataset import CLASSES, get_dataloaders   # Student 2
-from model import SimpleCNN                    # Student 3
-from train_utils import evaluate, fit          # Student 3
+from dataset import CLASSES, get_dataloaders   # data loaders
+from model import SimpleCNN                    # CNN
+from train_utils import evaluate, fit          # shared training loop
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
     a.add_argument("--img_size", type=int, default=128)
     a = a.parse_args()
 
-    best = json.load(open(f"results/ga_seed{a.seed}/best_config.json"))   # Student 4's GA result
+    best = json.load(open(f"results/ga_seed{a.seed}/best_config.json"))   # best solution from the GA search
     out = f"results/hybrid_ga_seed{a.seed}"
     os.makedirs(out, exist_ok=True)
 

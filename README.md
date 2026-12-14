@@ -23,12 +23,14 @@ Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `re
 | MildDemented | 896 | 8,960 |
 | ModerateDemented | 64 | 6,464 |
 
-**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`):
-each augmented copy is matched to its original with ResNet-18 embeddings (cosine similarity >= 0.80, same class); the *originals* are split
-70/15/15 (stratified) and every copy follows its original. Augmented copies are kept **only in train**.
-Resulting sizes: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only), test 960 (originals only).
-`python src/check_pairs.py` asserts that no group spans two splits and that no augmented image is in val/test.
-Limitation: the dataset has no patient identifier, so two originals of the same patient may sit in different splits.
+**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`):we divide the MRI images into 3 groups:
+training set(70%): to teach the model
+validation(15%): to check how well the model is learning
+testing(15%): to test the model at the end
+before that we checked which augmented images came from the same original image using ResNet-18, If two images looked very similar (similarity of 0.80 or higher) and belonged to the same class, we grouped them together.to make sure that every augmented image stayed in the same group as its original image. Augmented images were used only for training.
+therefore the final number of images was: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only), test 960 (originals only).
+to make sure that there is no group was mixed between training, validation and testing we ran this checking program`python src/check_pairs.py`.
+Limitation: the dataset has no patient identifier, so two originals of the same patient may sit in different splits(groups).
 
 ## Repository layout
 

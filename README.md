@@ -1,20 +1,24 @@
 # AML project - CNN + Genetic Algorithm for Alzheimer MRI classification
 
-we started the project by classifing the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compare these similar identical data split with the same test protocol in three models:
 
-| Model | What it is |
-|---|---|
-| **Baseline CNN** | hand-designed `SimpleCNN` (4 conv blocks 32-64-128-256, FC 128, dropout 0.3, Adam 1e-3, 20 epochs; 422,788 parameters) |
-| **GA hybrid (CNN + Genetic Algorithm)** | a GA evolves the architecture (depth, width, kernel, FC size, dropout) **and** the training hyper-parameters (lr, weight decay, batch size, optimizer) of the same CNN family; the best chromosome is retrained with the baseline protocol |
-| **Random-search control** | same search space, same proxy fitness, same budget (80 evaluations); compared with the GA at the search stage (validation data). Its best configurations were not retrained for the test set |
+we started the project by classifing the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compare these similar identical data split with the same test protocol in three models:
+ **The baseline CNN model**
+hand-designed `SimpleCNN` (4 conv blocks 32-64-128-256, FC 128, dropout 0.3, Adam 1e-3, 20 epochs; 422,788 parameters)
+
+**The GA hybrid (CNN + Genetic Algorithm)** 
+a GA evolves the architecture (depth, width, kernel, FC size, dropout) and the training hyper-parameters (lr, weight decay, batch size, optimizer) of the same CNN family; the best chromosome is retrained with the baseline protocol.
+
+**The Random-search control**
+same search space, same proxy fitness, same budget (80 evaluations); compared with the GA at the search stage (validation data). Its best configurations were not retrained for the test set.
+
 
 Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `results/summary/ga_loop_diagram.png`
 (regenerate with `python src/make_diagrams.py`).
 
-## Dataset
 
+## Dataset
 [Augmented Alzheimer MRI Dataset](https://www.kaggle.com/datasets/uraninjo/augmented-alzheimer-mri-dataset) (Kaggle, free account /
-`kagglehub` download, no special access conditions): 6,400 original images + 33,984 pre-augmented copies, 4 classes.
+`kagglehub` download with no special access conditions): 6,400 original images + 33,984 pre-augmented copies, 4 classes.
 
 | Class | Original | Augmented |
 |---|---|---|
@@ -23,14 +27,15 @@ Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `re
 | MildDemented | 896 | 8,960 |
 | ModerateDemented | 64 | 6,464 |
 
-**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`):we divide the MRI images into 3 groups:
+**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`):
+we checked which augmented images came from the same original image using ResNet-18, If two images looked very similar (similarity of 0.80 or higher) and belonged to the same class, we grouped them together to make sure that every augmented image stayed in the same group as its original image. Augmented images were used only for training.
+therefore the final number of images was: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only), test 960 (originals only).
+then we divide the MRI images into 3 groups:
 training set(70%): to teach the model
 validation(15%): to check how well the model is learning
 testing(15%): to test the model at the end
-before that we checked which augmented images came from the same original image using ResNet-18, If two images looked very similar (similarity of 0.80 or higher) and belonged to the same class, we grouped them together.to make sure that every augmented image stayed in the same group as its original image. Augmented images were used only for training.
-therefore the final number of images was: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only), test 960 (originals only).
 to make sure that there is no group was mixed between training, validation and testing we ran this checking program`python src/check_pairs.py`.
-Limitation: the dataset has no patient identifier, so two originals of the same patient may sit in different splits(groups).
+But the limitation is that the dataset has no patient identifier, so two originals of the same patient may sit in different splits(groups).
 
 ## Repository layout
 
@@ -93,7 +98,8 @@ Steps 8-10 need only numpy / pandas / matplotlib and the files already committed
 | Fitness (proxy) | validation macro-F1 after 4 epochs on 25 % of train - 0.02 x params / max_params |
 | Final training | 20 epochs, weights of the best validation accuracy epoch restored, test set evaluated once |
 
-**Determinism.** to keep the result as cosistant as possible we used seeds because it controls the model initialization, order of training images and the random choices made by the GA, but still we can not say the results were the same every time because some GPU operations(cuDNN kernels) are not fully deterministic. For example when we ran the baseline chromosome 3 times using the same seed we got proxy fitness values of 0.481, 0.370 and 0.345. Running the code again should give similar results but the results may have small differences each time. We checked this using (`python src/verify_reproducibility.py --rerun 1`).
+**Determinism**
+to keep the result as cosistant as possible we used seeds because it controls the model initialization, order of training images and the random choices made by the GA, but still we can not say the results were the same every time because some GPU operations(cuDNN kernels) are not fully deterministic. For example when we ran the baseline chromosome 3 times using the same seed we got proxy fitness values of 0.481, 0.370 and 0.345. Running the code again should give similar results but the results may have small differences each time. We checked this using (`python src/verify_reproducibility.py --rerun 1`).
 
 ## Results
 

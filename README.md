@@ -93,9 +93,7 @@ Steps 8-10 need only numpy / pandas / matplotlib and the files already committed
 | Fitness (proxy) | validation macro-F1 after 4 epochs on 25 % of train - 0.02 x params / max_params |
 | Final training | 20 epochs, weights of the best validation accuracy epoch restored, test set evaluated once |
 
-**Determinism.** Seeds fix initialisation, batch order and the GA's random decisions, but the cuDNN kernels are not bit-wise deterministic:
-the baseline chromosome with the *same* seed obtained proxy fitness 0.481, 0.370 and 0.345 in three different runs. Re-running a script
-therefore reproduces the results up to this run-to-run noise (see `python src/verify_reproducibility.py --rerun 1`), not bit-for-bit.
+**Determinism.** to keep the result as cosistant as possible we used seeds because it controls the model initialization, order of training images and the random choices made by the GA, but still we can not say the results were the same every time because some GPU operations(cuDNN kernels) are not fully deterministic. For example when we ran the baseline chromosome 3 times using the same seed we got proxy fitness values of 0.481, 0.370 and 0.345. Running the code again should give similar results but the results may have small differences each time. We checked this using (`python src/verify_reproducibility.py --rerun 1`).
 
 ## Results
 

@@ -1,7 +1,6 @@
 # AML project - CNN + Genetic Algorithm for Alzheimer MRI classification
 
-We classify brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented)
-and compare three models under an identical data split and test protocol:
+we started the project by classifing the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compare these similar identical data split with the same test protocol in three models:
 
 | Model | What it is |
 |---|---|

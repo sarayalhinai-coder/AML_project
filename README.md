@@ -1,19 +1,19 @@
 # AML project - CNN + Genetic Algorithm for Alzheimer MRI classification
 
 
-we started the project by classifying the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compared three models using an identical data split and the same test protocol:
- **The baseline CNN model**
+We started the project by classifying the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compared three models using an identical data split and the same test protocol:
+ **The baseline CNN model:**
 hand-designed `SimpleCNN` (4 conv blocks 32-64-128-256, FC 128, dropout 0.3, Adam 1e-3, 20 epochs; 422,788 parameters)
 
-**The GA hybrid (CNN + Genetic Algorithm)** 
+**The GA hybrid (CNN + Genetic Algorithm):** 
 a GA evolves the architecture (depth, width, kernel, FC size, dropout) and the training hyper-parameters (lr, weight decay, batch size, optimizer) of the same CNN family; the best chromosome is retrained with the baseline protocol.
 
-**The Random-search control**
+**The Random-search control:**
 same search space, same proxy fitness, same budget (80 evaluations); compared with the GA at the search stage (validation data). Its best configurations were not retrained for the test set.
 
 
 Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `results/summary/ga_loop_diagram.png`
-(regenerate with `python src/make_diagrams.py`).
+(generate with `python src/make_diagrams.py`).
 
 
 ## Dataset
@@ -27,15 +27,19 @@ Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `re
 | MildDemented | 896 | 8,960 |
 | ModerateDemented | 64 | 6,464 |
 
-**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`):The dataset dous not tell us which augmented image came from which original image, so we used a ResNet-18 to compare every augmented image with the original images of the same class, and we linked it to the most similar one( similirity 0.8 or higher).
+**Leakage-free split** (`src/make_splits.py`, seed 42, already committed as `splits/split_seed42.csv`): The dataset does not tell us which augmented image came from which original image, so we used a ResNet-18 to compare every augmented image with the original images of the same class, and we linked it to the most similar one (similarity of 0.80 or higher).
+
 After that we divided only the 6,400 original images into three groups:
-training set(70%): to teach the model
-validation(15%): to check how well the model is learning
-testing(15%): to test the model at the end
-every augmented image then followed its original image. Copies of training originals were kept for training and copies of validation or test originals were discarded, so no copy of a held-out image can leak into the training set.
-therefore the final number of images are: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only), test 960 (originals only).
-to make sure that there is no group was mixed between training, validation and testing we ran this checking program`python src/check_pairs.py`.
-But the limitation is that the dataset has no patient identifier, so two images of the same patient may end up in different splits.
+
+* training set (70 %): to teach the model
+* validation set (15 %): to check how well the model is learning
+* test set (15 %): to test the model at the end
+
+Every augmented image then followed its original image. Copies of training originals were kept for training, and copies of validation or test originals were discarded, so no copy of a held-out image can leak into the training set. The final numbers of images are: train 28,066 (4,480 original + 23,586 augmented), validation 960 (originals only) and test 960 (originals only).
+
+To make sure that no group was mixed between training, validation and testing, we ran `python src/check_pairs.py`.
+
+A limitation is that the dataset has no patient identifier, so two images of the same patient may end up in different splits.
 
 ## Repository layout
 
@@ -46,7 +50,6 @@ splits/           all_images.csv, augmented_matches.csv, split_seed42.csv  (fixe
 results/          one folder per run (metrics.json, history.csv, curves, best_config.json, ...)
 results/summary/  tables (csv + summary.md) and figures produced by src/evaluate_all.py
 experiments/      final GA-hybrid training + analysis scripts and notebook (results/final_analysis/)
-docs/             draft of report sections 4.4 / 4.5
 ```
 
 ## Setup
@@ -99,7 +102,10 @@ Steps 8-10 need only numpy / pandas / matplotlib and the files already committed
 | Final training | 20 epochs, weights of the best validation accuracy epoch restored, test set evaluated once |
 
 **Determinism**
-to keep the result as consistent as possible we used seeds because they controls the model initialization, order of training images and the random choices made by the GA, but still we can not say the results were the same every time because some GPU operations(cuDNN kernels) are not fully deterministic. For example when we ran the baseline chromosome 3 times using the same seed we got proxy fitness values of 0.481, 0.370 and 0.345. Running the code again should give similar results but the results may have small differences each time. We checked this using (`python src/verify_reproducibility.py`).
+
+To keep the results as consistent as possible we used fixed seeds, because they control the model initialization, the order of the training images and the random choices made by the GA. Still, we cannot say that the results are the same every time, because some GPU operations (cuDNN kernels) are not fully deterministic. For example, when we ran the baseline chromosome 3 times with the same seed we got proxy fitness values of 0.481, 0.370 and 0.345. Running the code again should give similar results, but with small differences each time.
+
+The script `python src/verify_reproducibility.py` checks the saved split, metrics and parameter counts without retraining. With `--rerun 1` it also retrains the baseline for seed 1 and compares the result with the saved one; we did not run this option.
 
 ## Results
 
@@ -115,6 +121,7 @@ random search reached 0.729 +- 0.078 with 80 evaluations / 65.4 +- 3.1 min.
 
 ## Notes and known caveats
 
-* `src/config.py`, `src/make_index.py`, `src/check_matches.py`, `src/check_paths.py` and `src/test_dataloader.py` are early helper scripts and are not part of the final pipeline.
+* `src/config.py` and `src/make_index.py` are early helper scripts and are not used by the final pipeline. `src/check_matches.py` draws the similarity histogram of the augmented-to-original matches, and `src/check_paths.py` and `src/test_dataloader.py` are optional sanity checks (that all images in the split exist, and that the data loader returns the expected batches).
+* The folder `results/summary/` (summary tables, charts and the two diagrams) is not stored in the repository. It is created when you run `python src/evaluate_all.py` (tables and charts) and `python src/make_diagrams.py` (`pipeline_diagram.png` and `ga_loop_diagram.png`), so the links to these files in this README only work after running these two scripts. The result folders of the individual runs (`results/baseline_seed*`, `results/ga_seed*`, `results/hybrid_ga_seed*`) are already in the repository.
 * `.gitignore` excludes `data/` and `*.pt`, so model checkpoints are not versioned; metrics, histories and curves are.
 * The test set contains only 9 ModerateDemented images - per-class numbers for that class are very coarse.

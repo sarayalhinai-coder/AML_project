@@ -1,15 +1,13 @@
 # AML project - CNN + Genetic Algorithm for Alzheimer MRI classification
 
 
-We started the project by classifying the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented), then we compared three models using an identical data split and the same test protocol:
- **The baseline CNN model:**
-hand-designed `SimpleCNN` (4 conv blocks 32-64-128-256, FC 128, dropout 0.3, Adam 1e-3, 20 epochs; 422,788 parameters)
+We started the project by classifying the brain MRI slices into four dementia stages (NonDemented, VeryMildDemented, MildDemented, ModerateDemented). Then we compared three models using an identical data split and the same test protocol:
 
-**The GA hybrid (CNN + Genetic Algorithm):** 
-a GA evolves the architecture (depth, width, kernel, FC size, dropout) and the training hyper-parameters (lr, weight decay, batch size, optimizer) of the same CNN family; the best chromosome is retrained with the baseline protocol.
+**The baseline CNN model:** a hand-designed `SimpleCNN` (4 conv blocks 32-64-128-256, FC 128, dropout 0.3, Adam 1e-3, 20 epochs; 422,788 parameters).
 
-**The Random-search control:**
-same search space, same proxy fitness, same budget (80 evaluations); compared with the GA at the search stage (validation data). Its best configurations were not retrained for the test set.
+**The GA hybrid (CNN + Genetic Algorithm):** a GA evolves the architecture (depth, width, kernel, FC size, dropout) and the training hyper-parameters (lr, weight decay, batch size, optimizer) of the same CNN family; the best chromosome is retrained with the baseline protocol.
+
+**The random-search control:** same search space, same proxy fitness, same budget (80 evaluations); compared with the GA at the search stage (validation data). Its best configurations were not retrained for the test set.
 
 
 Architecture / pipeline diagrams: `results/summary/pipeline_diagram.png` and `results/summary/ga_loop_diagram.png`
